@@ -12,3 +12,34 @@ services:
       - nexo-data:/var/lib/postgresql/data
 volumes:
   nexo-data:
+services:
+  api:
+    container_name: springboot-api
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/nexo_springboot
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: https://spring-login.duckdns.org
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+    expose:
+      - "8080"
+
+  frontend:
+    container_name: springboot-frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    restart: unless-stopped
+    expose:
+      - "80"
+
+networks:
+  default:
+    external: true
+    name: devops-net

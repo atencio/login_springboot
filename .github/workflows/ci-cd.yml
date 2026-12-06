@@ -1,0 +1,49 @@
+name: CI/CD Spring Boot + React
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # ==========================================
+  # 1. INTEGRACIÓN CONTINUA (Tests y Build)
+  # ==========================================
+  ci:
+    name: CI - Tests y Compilación
+    runs-on: self-hosted
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Ejecutar pruebas unitarias en Java (Maven)
+        run: docker run --rm -v "$PWD/backend":/app -w /app maven:3.9.9-eclipse-temurin-21 mvn test
+
+      - name: Validar compilación del Frontend (Vite)
+        run: docker run --rm -v "$PWD/frontend":/app -w /app node:20-alpine sh -c "npm ci && npm run build"
+
+  # ==========================================
+  # 2. DESPLIEGUE CONTINUO (Solo en push a main)
+  # ==========================================
+  cd:
+    name: CD - Despliegue a Producción
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: self-hosted
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Construir y levantar contenedores en EC2
+        env:
+          DB_PASSWORD: ${{ secrets.SPRING_DB_PASSWORD }}
+          JWT_SECRET: ${{ secrets.SPRING_JWT_SECRET }}
+          ADMIN_USERNAME: ${{ secrets.SPRING_ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.SPRING_ADMIN_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.SPRING_ADMIN_EMAIL }}
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+        run: |
+          docker compose up -d --build
