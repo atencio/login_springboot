@@ -1,0 +1,23 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: nexo-admin
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nexo}
+    username: ${DB_USER:nexo}
+    password: ${DB_PASSWORD:nexo}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+app:
+  jwt:
+    secret: ${JWT_SECRET:bmV4by1hZG1pbi1kZXYtc2VjcmV0LWNhbWJpYXItZW4tcHJvZHVjY2lvbi0wMTIzNDU2Nzg5}
+    expiration-minutes: 120
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  seed:
+    admin-username: ${ADMIN_USERNAME:admin}
+    admin-password: ${ADMIN_PASSWORD:Admin1234*}
+    admin-email: ${ADMIN_EMAIL:admin@nexo.local}
