@@ -19,10 +19,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Ejecutar pruebas unitarias en Java (Maven)
-        run: docker run --rm -v "$PWD/backend":/app -w /app maven:3.9.9-eclipse-temurin-21 mvn test
+        run: docker run --rm -u "$(id -u):$(id -g)" -e MAVEN_CONFIG=/tmp/.m2 -v "$PWD/backend":/app -w /app maven:3.9.9-eclipse-temurin-21 mvn test -Dmaven.repo.local=/tmp/.m2
 
       - name: Validar compilación del Frontend (Vite)
-        run: docker run --rm -v "$PWD/frontend":/app -w /app node:20-alpine sh -c "npm install && npm run build"
+        run: docker run --rm -u "$(id -u):$(id -g)" -e npm_config_cache=/tmp/.npm -v "$PWD/frontend":/app -w /app node:20-alpine sh -c "npm install && npm run build"
 
   # ==========================================
   # 2. DESPLIEGUE CONTINUO (Solo en push a main)
