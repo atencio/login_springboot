@@ -1,18 +1,4 @@
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: nexo-db
-    environment:
-      POSTGRES_DB: nexo
-      POSTGRES_USER: nexo
-      POSTGRES_PASSWORD: nexo
-    ports:
-      - "5432:5432"
-    volumes:
-      - nexo-data:/var/lib/postgresql/data
-volumes:
-  nexo-data:
-services:
   api:
     container_name: springboot-api
     build: ./backend
